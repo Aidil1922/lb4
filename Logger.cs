@@ -3,7 +3,7 @@ using System.IO;
 
 namespace l3
 {
-   
+   //сделан рефакторинг
     public class Logger
     {
         private readonly string _logFilePath;
