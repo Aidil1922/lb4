@@ -1,16 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.IO;
 
 namespace l3
 {
-    internal class Logger
-    {
-    }
-}
-
+   
     public class Logger
     {
         private readonly string _logFilePath;
@@ -34,17 +27,23 @@ namespace l3
             }
         }
 
-        protected void WriteLog(string level, string message)
+       
+        public void WriteLog(string level, string message, DateTime? timestamp = null)
         {
-            if (message == null) message = string.Empty;
-
-            var logEntry =
-                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{level}] {message}";
+            var time = timestamp ?? DateTime.Now;
+            var logEntry = BuildLogEntry(level, message, time);
 
             lock (_lockObject)
             {
+                
                 File.AppendAllText(_logFilePath, logEntry + Environment.NewLine);
             }
+        }
+
+        private string BuildLogEntry(string level, string message, DateTime timestamp)
+        {
+            if (message == null) message = string.Empty;
+            return $"[{timestamp:yyyy-MM-dd HH:mm:ss}] [{level}] {message}";
         }
 
         public void LogInfo(string message) =>
@@ -55,22 +54,20 @@ namespace l3
 
         public void LogError(string message, Exception ex = null)
         {
-            string fullMessage;
-
-            if (ex != null)
-            {
-                fullMessage =
-                    $"{message}: {ex.Message}{Environment.NewLine}{ex.StackTrace}";
-            }
-            else
-            {
-                fullMessage = message;
-            }
-
+            var fullMessage = BuildErrorMessage(message, ex);
             WriteLog("ERROR", fullMessage);
+        }
+
+       
+        private string BuildErrorMessage(string message, Exception ex)
+        {
+            if (ex == null)
+                return message ?? string.Empty;
+
+            return $"{message}: {ex.Message}{Environment.NewLine}{ex.StackTrace}";
         }
 
         public void LogDebug(string message) =>
             WriteLog("DEBUG", message);
     }
-
+}
